@@ -1,0 +1,98 @@
+<main class="student-shell">
+  <section class="hero-panel">
+    <div>
+      <span class="eyebrow">Welcome back, {{ auth.currentUserValue?.name || 'student' }}</span>
+      <h1>Discover your next campus craving.</h1>
+      <p>Order ahead, skip the queue, and collect from Campus Central Stall.</p>
+      <div class="hero-actions">
+        <a href="#menu-section" class="btn btn-primary">View menu</a>
+        <a routerLink="/student/orders" class="btn btn-secondary">Track orders</a>
+        <button type="button" class="btn btn-ghost" (click)="logout()">Logout</button>
+      </div>
+    </div>
+    <div class="hero-card">
+      <p class="label">Today’s special</p>
+      <h2>Sunrise Burrito</h2>
+      <p>Egg, cheese, avocado, and hot sauce — ready in 12 minutes.</p>
+      <div class="hero-details">
+        <span>Rating 4.7</span>
+        <span>Pickup in 15m</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="category-panel">
+    <div class="section-header">
+      <div>
+        <p class="section-title">Categories</p>
+        <h2>Fresh campus flavors.</h2>
+      </div>
+      <a href="#menu-section" class="text-link">Browse full menu</a>
+    </div>
+    <div class="category-grid">
+      <button *ngFor="let category of categories" type="button" [class.active]="selectedCategory() === category" (click)="filterByCategory(category)">{{ category }}</button>
+    </div>
+  </section>
+
+  <section class="featured-panel">
+    <div class="section-header">
+      <div>
+        <p class="section-title">Popular picks</p>
+        <h2>Top rated campus favorites.</h2>
+      </div>
+      <a href="#menu-section" class="text-link">View all</a>
+    </div>
+    <div class="menu-track">
+      <article *ngFor="let item of recommended()" class="menu-card">
+        <div class="menu-card-image">
+          <img [src]="item.image || placeholderImage" [alt]="item.name" (error)="onImageError($event)" loading="lazy" />
+        </div>
+        <div class="menu-card-content">
+          <p class="menu-category">{{ item.category }}</p>
+          <h3>{{ item.name }}</h3>
+          <p>{{ item.description }}</p>
+          <div class="menu-meta">
+            <span>⭐ {{ item.rating }}</span>
+            <span>{{ item.price | inrCurrency }}</span>
+          </div>
+          <button type="button" class="btn-add">Add +</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="menu-panel" id="menu-section">
+    <div class="section-header">
+      <div>
+        <p class="section-title">Full menu</p>
+        <h2>Browse all campus dishes.</h2>
+      </div>
+      <label class="search-box" aria-label="Search menu">
+        <span aria-hidden="true">⌕</span>
+        <input type="search" placeholder="Search dishes, drinks and more" [value]="search()" (input)="search.set($any($event.target).value)" />
+      </label>
+    </div>
+    <div class="items-grid">
+      <article *ngFor="let item of filteredMenu()" class="food-card">
+        <div class="food-image">
+          <img [src]="item.image || placeholderImage" [alt]="item.name" (error)="onImageError($event)" loading="lazy" />
+          <span class="food-category">{{ item.category }}</span>
+        </div>
+        <div class="food-body">
+          <div class="food-heading">
+            <h3>{{ item.name }}</h3>
+          </div>
+          <p class="description">{{ item.description }}</p>
+          <div class="food-meta">
+            <span>★ {{ item.rating }}</span>
+            <span>◷ 12–15 min</span>
+          </div>
+          <div class="food-footer">
+            <strong>{{ item.price | inrCurrency }}</strong>
+            <button type="button" class="btn-add">Add +</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
