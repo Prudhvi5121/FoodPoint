@@ -1,0 +1,42 @@
+<main class="owner-shell">
+  <section class="owner-header">
+    <div>
+      <p class="eyebrow">Menu management</p>
+      <h1>Manage stall offerings and inventory.</h1>
+    </div>
+  </section>
+  <p *ngIf="error" class="message error" role="alert">{{ error }}</p>
+
+  <div class="menu-grid">
+    <article *ngFor="let item of menuItems()" class="menu-card">
+      <app-food-image
+        [src]="previews()[item.id] || item.image"
+        [name]="item.name"
+        [category]="item.category"
+      ></app-food-image>
+      <label class="image-upload">
+        <span>{{ uploadingItemId() === item.id ? 'Uploading image' : 'Upload image' }}</span>
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          [attr.aria-label]="'Upload image for ' + item.name"
+          [disabled]="uploadingItemId() !== null"
+          (change)="selectImage($event, item)"
+        />
+      </label>
+      <div *ngIf="uploadingItemId() === item.id" class="upload-progress">
+        <progress [value]="uploadProgress()" max="100" [attr.aria-label]="'Image upload ' + uploadProgress() + '%'"></progress>
+        <span>{{ uploadProgress() }}%</span>
+      </div>
+      <div>
+        <span class="tag">{{ item.category }}</span>
+        <h2>{{ item.name }}</h2>
+        <p>{{ item.description }}</p>
+      </div>
+      <div class="menu-footer">
+        <span>{{ item.price | inrCurrency }}</span>
+        <button type="button" [class.offline]="!item.availability" (click)="toggleAvailability(item)">{{ item.availability ? 'Mark out of stock' : 'Mark available' }}</button>
+      </div>
+    </article>
+  </div>
+</main>

@@ -1,0 +1,17 @@
+.profile-shell {
+  padding: 2rem;
+}
+.profile-panel {
+  max-width: 640px;
+  margin: 0 auto;
+  background: var(--color-surface);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
+  padding: 2rem;
+}
+.profile-header {
+  margin-bottom: 1.5rem;
+}
+.profile-details p {
+  margin: 0.75rem 0;
+}

@@ -1,0 +1,80 @@
+<section class="hero-shell">
+  <div class="hero-copy">
+    <span class="eyebrow"><svg lucideZap [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>Fast campus bites</span>
+    <h1>Order between classes. Skip the line.</h1>
+    <p>Grab your favorite campus meal in minutes, pre-order in a tap, and pick up fresh when it’s ready.</p>
+
+    <div class="hero-actions">
+      <a routerLink="/login" class="btn btn-cta">Start Ordering</a>
+      <a routerLink="/register" class="btn btn-secondary">Join FoodPoint</a>
+    </div>
+
+    <div class="student-badge"><svg lucideGraduationCap [size]="18" [strokeWidth]="2" aria-hidden="true"></svg>Student Pass — 10% off every order</div>
+
+    <div class="trust-row">
+      <div class="trust-pill">
+        <strong>500+</strong>
+        <span>students ordering today</span>
+      </div>
+      <div class="trust-pill">
+        <strong>12 min</strong>
+        <span>avg pickup</span>
+      </div>
+      <div class="trust-pill">
+        <strong>20+</strong>
+        <span>campus stalls live</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="hero-card">
+      <app-food-image name="Burger and fries special" category="snacks"></app-food-image>
+      <div class="hero-card-content">
+        <span class="badge">Today’s Special</span>
+        <h2>Smoky burger & fries</h2>
+        <p>Freshly grilled, crispy, and ready in just 12 minutes.</p>
+        <div class="stats">
+          <span><svg lucideStar [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>4.9</span>
+          <span><svg lucideClock [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>12 min pickup</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="discover-section">
+  <div class="section-heading">
+    <div>
+      <p class="section-kicker">Popular right now</p>
+      <h3>Campus favorites you’ll love</h3>
+    </div>
+    <a routerLink="/login">See all</a>
+  </div>
+
+  <div class="browse-row">
+    <article class="browse-card">
+      <app-food-image name="Loaded fries" category="snacks"></app-food-image>
+      <div>
+        <h4>Crunchy Bites</h4>
+        <p>Loaded fries • spicy dip • quick pickup</p>
+      </div>
+    </article>
+
+    <article class="browse-card">
+      <app-food-image name="Campus meal" category="meals"></app-food-image>
+      <div>
+        <h4>Midday Combo</h4>
+        <p>Wrap + soda • student favorite</p>
+      </div>
+    </article>
+
+    <article class="browse-card">
+      <app-food-image name="Dessert" category="desserts"></app-food-image>
+      <div>
+        <h4>Sweet Break</h4>
+        <p>Brownies • shakes • late-night treat</p>
+      </div>
+    </article>
+  </div>
+</section>

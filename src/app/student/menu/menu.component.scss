@@ -1,0 +1,34 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.categories-section .category-chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: .35rem;
+}
+
+.food-body h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.food-body .description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+@media (max-width: 640px) {
+  .items-grid { gap: 12px; }
+  .food-body { gap: 8px; padding: 12px; }
+  .food-footer { flex-wrap: wrap; gap: 6px; }
+  .food-footer button { min-width: 44px; padding-inline: .65rem; }
+}

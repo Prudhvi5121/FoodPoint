@@ -1,0 +1,151 @@
+<main class="auth-page login-page">
+  <div class="auth-layout">
+    <aside class="auth-aside">
+      <a routerLink="/" class="auth-logo" aria-label="FoodPoint home"><span class="auth-logo-mark">FP</span>FoodPoint</a>
+      <div class="auth-aside-copy">
+        <p class="auth-kicker">Campus food, made easy</p>
+        <h1>Skip the queue.<br><span>Order ahead.</span></h1>
+        <ul class="benefit-list">
+          <li><svg lucideCircleCheck [size]="20" [strokeWidth]="2" aria-hidden="true"></svg> Browse your campus favorites</li>
+          <li><svg lucideCircleCheck [size]="20" [strokeWidth]="2" aria-hidden="true"></svg> Order in a few simple steps</li>
+          <li><svg lucideCircleCheck [size]="20" [strokeWidth]="2" aria-hidden="true"></svg> Pick up when it suits you</li>
+        </ul>
+      </div>
+    </aside>
+
+    <section class="auth-content">
+      <a routerLink="/" class="auth-mobile-logo"><span class="auth-logo-mark">FP</span>FoodPoint</a>
+      <article class="auth-card">
+        <div class="auth-card-heading">
+          <button *ngIf="step() !== 'methods'" type="button" class="auth-back" (click)="step() === 'otp' ? changePhoneNumber() : backToMethods()" [disabled]="loading()" aria-label="Go back">
+            <svg lucideArrowLeft [size]="20" [strokeWidth]="2" aria-hidden="true"></svg>
+          </button>
+          <div>
+            <h2>{{ step() === 'methods' ? 'Welcome back' : step() === 'phone' ? 'Continue with phone' : step() === 'otp' ? 'Enter your code' : step() === 'check-inbox' ? 'Check your inbox' : step() === 'finish-link' ? 'Finish signing in' : 'Sign in with email' }}</h2>
+            <p>{{ step() === 'methods' ? 'Sign in to order from your campus canteen' : step() === 'phone' ? 'We’ll text a one-time code to your phone.' : step() === 'otp' ? 'Enter the 6-digit code we sent to your phone.' : step() === 'check-inbox' ? 'We sent a secure sign-in link to your email.' : step() === 'finish-link' ? 'Enter the email address that received your link.' : 'We’ll email you a secure sign-in link.' }}</p>
+          </div>
+          <button type="button" class="auth-theme-toggle" (click)="theme.toggle()" [disabled]="loading()" [attr.aria-pressed]="theme.isDark()" [attr.aria-label]="theme.isDark() ? 'Switch to light theme' : 'Switch to dark theme'" [attr.title]="theme.isDark() ? 'Light theme' : 'Dark theme'">
+            <svg *ngIf="theme.isDark(); else moonIcon" lucideSun [size]="20" [strokeWidth]="2" aria-hidden="true"></svg>
+            <ng-template #moonIcon><svg lucideMoon [size]="20" [strokeWidth]="2" aria-hidden="true"></svg></ng-template>
+          </button>
+        </div>
+
+        <div *ngIf="step() === 'methods'" class="auth-methods">
+          <button type="button" class="auth-method auth-google" (click)="signInWithGoogle()" [disabled]="loading()">
+            <span *ngIf="busyMethod() === 'google'; else googleLogo" class="spinner" aria-hidden="true"></span>
+            <ng-template #googleLogo>
+              <svg class="google-logo" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="var(--color-brand-google-blue)" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z"/>
+                <path fill="var(--color-brand-google-green)" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.5H5.8v5.2A20 20 0 0 0 24 44Z"/>
+                <path fill="var(--color-brand-google-yellow)" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.2H5.8a20 20 0 0 0 0 17.6l6.8-5.2Z"/>
+                <path fill="var(--color-brand-google-red)" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8A19.5 19.5 0 0 0 24 4 20 20 0 0 0 5.8 15.2l6.8 5.2C14.2 15.5 18.7 11.9 24 11.9Z"/>
+              </svg>
+            </ng-template>
+            Continue with Google
+          </button>
+          <button type="button" class="auth-method auth-phone" (click)="showPhoneStep()" [disabled]="loading()">
+            <svg lucideSmartphone [size]="20" [strokeWidth]="2" aria-hidden="true"></svg> Continue with phone
+          </button>
+          <button *ngIf="enableApple" type="button" class="auth-method" (click)="signInWithApple()" [disabled]="loading()">
+            <span *ngIf="busyMethod() === 'apple'" class="spinner" aria-hidden="true"></span>Continue with Apple
+          </button>
+          <button *ngIf="enableMicrosoft" type="button" class="auth-method" (click)="signInWithMicrosoft()" [disabled]="loading()">
+            <span *ngIf="busyMethod() === 'microsoft'" class="spinner" aria-hidden="true"></span>Continue with Microsoft
+          </button>
+
+          <div class="auth-divider"><span>or use email</span></div>
+          <form [formGroup]="form" (ngSubmit)="submitEmail()" class="auth-form">
+            <label for="login-email">Email</label>
+            <input id="login-email" type="email" autocomplete="email" formControlName="email" placeholder="you@campus.edu" autofocus />
+            <span class="auth-field-error" *ngIf="form.controls['email'].touched && form.controls['email'].invalid">Enter a valid email address.</span>
+
+            <div class="auth-password-label">
+              <label for="login-password">Password</label>
+              <a routerLink="/forgot-password">Forgot password?</a>
+            </div>
+            <div class="auth-password">
+              <svg lucideLock [size]="18" [strokeWidth]="2" aria-hidden="true"></svg>
+              <input id="login-password" [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password" formControlName="password" placeholder="Your password" />
+              <button type="button" class="auth-show-password" (click)="togglePassword()" [disabled]="loading()" [attr.aria-pressed]="showPassword()" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
+                <svg *ngIf="showPassword(); else showPasswordIcon" lucideEyeOff [size]="20" [strokeWidth]="2" aria-hidden="true"></svg>
+                <ng-template #showPasswordIcon><svg lucideEye [size]="20" [strokeWidth]="2" aria-hidden="true"></svg></ng-template>
+              </button>
+            </div>
+            <span class="auth-field-error" *ngIf="form.controls['password'].touched && form.controls['password'].invalid">Enter your password (at least 6 characters).</span>
+            <button type="submit" class="auth-submit" [disabled]="loading()">
+              <span *ngIf="busyMethod() === 'email'" class="spinner" aria-hidden="true"></span>
+              {{ busyMethod() === 'email' ? 'Signing in…' : 'Sign in' }}
+            </button>
+          </form>
+          <button type="button" class="auth-email-link-button" (click)="showEmailLinkStep()" [disabled]="loading()">
+            <svg lucideMail [size]="20" [strokeWidth]="2" aria-hidden="true"></svg> Email me a sign-in link
+          </button>
+        </div>
+
+        <form *ngIf="step() === 'phone'" [formGroup]="phoneForm" (ngSubmit)="sendPhoneCode()" class="auth-form auth-phone-form">
+          <label for="login-phone">Phone number</label>
+          <div class="auth-phone-input">
+            <select aria-label="Country calling code" [value]="countryCode()" (change)="onCountryCodeChange($event)" [disabled]="loading()">
+              <option *ngFor="let country of countryCodes" [value]="country.code">{{ country.code }} {{ country.name }}</option>
+            </select>
+            <input id="login-phone" type="tel" inputmode="numeric" autocomplete="tel" formControlName="phone" placeholder="10-digit number" maxlength="10" />
+          </div>
+          <span class="auth-field-error" *ngIf="phoneForm.controls['phone'].touched && phoneForm.controls['phone'].invalid">Enter a 10-digit phone number.</span>
+          <button type="submit" class="auth-submit" [disabled]="loading()">
+            <span *ngIf="busyMethod() === 'phone'" class="spinner" aria-hidden="true"></span>
+            {{ busyMethod() === 'phone' ? 'Sending code…' : 'Send verification code' }}
+          </button>
+        </form>
+
+        <div *ngIf="step() === 'otp'" class="auth-otp">
+          <p class="auth-sent-to"><svg lucideShieldCheck [size]="16" [strokeWidth]="2" aria-hidden="true"></svg> Code sent to {{ maskedPhone() }}</p>
+          <div class="otp-boxes" (paste)="onOtpPaste($event)">
+            <input #otpInput *ngFor="let digit of otpDigits(); let i = index" [value]="digit" (input)="onOtpInput($event, i)" (keydown)="onOtpKeydown($event, i)" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" [attr.autocomplete]="i === 0 ? 'one-time-code' : 'off'" [attr.aria-label]="'Digit ' + (i + 1) + ' of 6'" [disabled]="loading()" />
+          </div>
+          <button type="button" class="auth-submit" (click)="verifyPhoneCode()" [disabled]="loading()">
+            <span *ngIf="busyMethod() === 'verify'" class="spinner" aria-hidden="true"></span>
+            {{ busyMethod() === 'verify' ? 'Verifying…' : 'Verify and continue' }}
+          </button>
+          <div class="auth-otp-actions">
+            <button type="button" (click)="resendPhoneCode()" [disabled]="loading() || resendCountdown() > 0">
+              {{ resendCountdown() > 0 ? 'Resend code in ' + resendCountdown() + 's' : 'Resend code' }}
+            </button>
+            <button type="button" (click)="changePhoneNumber()" [disabled]="loading()">Change number</button>
+          </div>
+        </div>
+
+        <form *ngIf="step() === 'email-link' || step() === 'finish-link'" [formGroup]="form" (ngSubmit)="step() === 'finish-link' ? finishEmailLink() : sendEmailLink()" class="auth-form">
+          <label for="magic-email">Email</label>
+          <div class="auth-icon-input">
+            <svg lucideMail [size]="20" [strokeWidth]="2" aria-hidden="true"></svg>
+            <input id="magic-email" type="email" autocomplete="email" formControlName="email" placeholder="you@campus.edu" />
+          </div>
+          <span class="auth-field-error" *ngIf="form.controls['email'].touched && form.controls['email'].invalid">Enter a valid email address.</span>
+          <button type="submit" class="auth-submit" [disabled]="loading()">
+            <span *ngIf="busyMethod() === 'email-link' || busyMethod() === 'email-link-complete'" class="spinner" aria-hidden="true"></span>
+            {{ step() === 'finish-link' ? 'Continue with email' : 'Send sign-in link' }}
+          </button>
+        </form>
+
+        <section *ngIf="step() === 'check-inbox'" class="auth-inbox">
+          <svg lucideMail [size]="36" [strokeWidth]="2" aria-hidden="true"></svg>
+          <p>We sent a sign-in link to <strong>{{ emailForLink() }}</strong>.</p>
+          <a class="auth-gmail" href="https://mail.google.com/" target="_blank" rel="noopener noreferrer">Open Gmail</a>
+          <button type="button" (click)="resendEmailLink()" [disabled]="loading() || emailResendCountdown() > 0">
+            {{ emailResendCountdown() > 0 ? 'Resend link in ' + emailResendCountdown() + 's' : 'Resend link' }}
+          </button>
+          <button type="button" class="auth-text-button" (click)="showEmailLinkStep()">Change email</button>
+        </section>
+
+        <div id="phone-recaptcha-container" class="auth-recaptcha" aria-hidden="true"></div>
+        <p *ngIf="auth.pendingLinkEmail()" class="auth-link-hint" role="status" aria-live="polite">
+          This email already uses another sign-in method. Sign in with that method and we’ll link your accounts.
+        </p>
+        <p *ngIf="error() || auth.authError()" class="auth-error" role="alert" aria-live="assertive">
+          {{ error() || auth.authError() }}
+        </p>
+        <p *ngIf="step() !== 'check-inbox'" class="auth-footer">New here? <a routerLink="/register">Create account</a></p>
+      </article>
+    </section>
+  </div>
+</main>

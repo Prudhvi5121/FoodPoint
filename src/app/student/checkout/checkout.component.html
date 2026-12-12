@@ -1,0 +1,51 @@
+<main class="checkout-shell">
+  <section class="checkout-panel">
+    <div class="checkout-header">
+      <div>
+        <p class="eyebrow">Checkout</p>
+        <h1>Choose how you want to pay.</h1>
+      </div>
+      <a routerLink="/student/cart" class="text-link">Back to cart</a>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="checkout-form">
+      <div class="payment-card">
+        <label>
+          <span>Payment method</span>
+          <select formControlName="paymentMethod">
+            <option *ngFor="let method of paymentMethods" [value]="method">{{ method }}</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="summary-card">
+        <h2>Order summary</h2>
+        <p>{{ items.length }} items</p>
+        <ul class="checkout-items">
+          <li *ngFor="let item of items">
+            <div class="checkout-item-image"><app-food-image [src]="item.image" [name]="item.name" [category]="item.category"></app-food-image></div>
+            <span>{{ item.name }} × {{ item.quantity }}</span>
+            <strong>{{ item.price * item.quantity | inrCurrency }}</strong>
+          </li>
+        </ul>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span>{{ subtotal | inrCurrency }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Taxes &amp; fees</span>
+          <span>₹0</span>
+        </div>
+        <div class="summary-row">
+          <span>Total</span>
+          <span>{{ total | inrCurrency }}</span>
+        </div>
+        <button type="submit" class="btn btn-cta place-order-action" [disabled]="loading || !items.length">
+          {{ loading ? 'Placing order…' : 'Place order' }}
+        </button>
+        <p class="success" *ngIf="successMessage">{{ successMessage }}</p>
+        <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+      </div>
+    </form>
+  </section>
+</main>

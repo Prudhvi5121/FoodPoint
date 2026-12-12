@@ -1,0 +1,197 @@
+<main class="menu-page">
+  <section class="hero-banner" aria-labelledby="menu-title">
+    <div class="hero-copy">
+      <p class="eyebrow">Campus central stall</p>
+      <h1 id="menu-title">Fresh meals, fast pickup, premium flavor.</h1>
+      <p class="hero-description">Order from the best campus kitchen. Browse trending dishes, track your cart, and enjoy contactless pickup in just a few taps.</p>
+
+      <div class="hero-actions">
+        <a href="#menu" class="button primary">Explore Menu</a>
+        <button type="button" class="button secondary" *ngIf="heroItem() as item" (click)="addToCart(item)">Today's Special</button>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-card">
+          <svg lucideStar [size]="18" [strokeWidth]="2" aria-hidden="true"></svg>
+          <strong>Top Rated</strong>
+          <small>Campus favourite</small>
+        </div>
+        <div class="stat-card">
+          <svg lucideClock [size]="18" [strokeWidth]="2" aria-hidden="true"></svg>
+          <strong>Fast Pickup</strong>
+          <small>12–15 min ready</small>
+        </div>
+        <div class="stat-card">
+          <svg lucideTag [size]="18" [strokeWidth]="2" aria-hidden="true"></svg>
+          <strong>20% OFF</strong>
+          <small>Student exclusive</small>
+        </div>
+      </div>
+    </div>
+
+    <aside class="hero-panel" *ngIf="heroItem() as item">
+      <div class="hero-panel-image">
+        <app-food-image [src]="item.image" [name]="item.name" [category]="item.category"></app-food-image>
+        <span class="hero-panel-badge">Today's special</span>
+      </div>
+      <div class="hero-panel-copy">
+        <span class="hero-category">{{ item.category }}</span>
+        <h2>{{ item.name }}</h2>
+        <p>{{ item.description }}</p>
+        <div class="hero-panel-meta">
+          <span><svg lucideStar [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>{{ item.rating }}</span>
+          <span><svg lucideClock [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>12–15 min</span>
+        </div>
+        <div class="hero-panel-footer">
+          <strong>{{ item.price | inrCurrency }}</strong>
+          <button type="button" class="button primary" (click)="addToCart(item)">Order Now</button>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="section-block search-panel" aria-labelledby="search-heading">
+    <div class="section-heading">
+      <div>
+        <p class="kicker">Search your craving</p>
+        <h2 id="search-heading">Find dishes, drinks, and specials</h2>
+      </div>
+    </div>
+    <label class="search-input">
+      <svg lucideSearch [size]="20" [strokeWidth]="2" aria-hidden="true"></svg>
+      <input type="search" aria-label="Search menu" placeholder="Search dishes, drinks, and more" [value]="search()" (input)="onSearch($event)" />
+    </label>
+  </section>
+
+  <p class="menu-notice" *ngIf="notice()" role="status">{{ notice() }}</p>
+  <p class="menu-error" *ngIf="error()" role="alert">{{ error() }}</p>
+
+  <section class="section-block popular-section" *ngIf="featuredItems().length" aria-labelledby="popular-heading">
+    <div class="section-heading">
+      <div>
+        <p class="kicker">Handpicked for you</p>
+        <h2 id="popular-heading">Popular picks</h2>
+      </div>
+      <span class="muted">Swipe to explore</span>
+    </div>
+
+    <div class="popular-track">
+      <article *ngFor="let item of featuredItems()" class="popular-card">
+        <div class="popular-image">
+          <app-food-image [src]="item.image" [name]="item.name" [category]="item.category"></app-food-image>
+              <span class="badge">{{ item.category }}</span>
+          <span class="rating-chip"><svg lucideStar [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>{{ item.rating }}</span>
+        </div>
+        <div class="popular-card-body">
+          <h3>{{ item.name }}</h3>
+          <p>{{ item.description }}</p>
+          <div class="popular-card-footer">
+            <strong>{{ item.price | inrCurrency }}</strong>
+            <div class="quantity-stepper" *ngIf="quantity(item.id); else featuredAdd">
+              <button type="button" [disabled]="busyItemId() === item.id" [attr.aria-label]="'Remove one ' + item.name" (click)="decreaseQuantity(item)"><svg lucideMinus [size]="16" [strokeWidth]="2" aria-hidden="true"></svg></button>
+              <span aria-live="polite">{{ quantity(item.id) }}</span>
+              <button type="button" [disabled]="busyItemId() === item.id" [attr.aria-label]="'Add one ' + item.name" (click)="addToCart(item)"><svg lucidePlus [size]="16" [strokeWidth]="2" aria-hidden="true"></svg></button>
+            </div>
+            <ng-template #featuredAdd><button type="button" class="button small btn-cta" (click)="addToCart(item)">Add</button></ng-template>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-block categories-section" aria-labelledby="category-heading">
+    <div class="section-heading">
+      <div>
+        <p class="kicker">Explore the menu</p>
+        <h2 id="category-heading">What are you craving?</h2>
+      </div>
+    </div>
+
+    <div class="category-chips" role="list" aria-label="Menu categories">
+      <button *ngFor="let cat of categories()" type="button" role="listitem" [class.active]="category() === cat" [attr.aria-pressed]="category() === cat" (click)="category.set(cat)">
+        <svg lucideUtensilsCrossed [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>
+        {{ cat }}
+      </button>
+    </div>
+  </section>
+
+  <section class="section-block menu-grid-section" id="menu" aria-labelledby="food-heading">
+    <div class="section-heading">
+      <div>
+        <p class="kicker">Freshly prepared</p>
+        <h2 id="food-heading">Full menu</h2>
+      </div>
+      <p class="muted">{{ filteredMenu().length }} items</p>
+    </div>
+
+    <div *ngIf="loading(); else menuResults" class="items-grid" aria-label="Loading menu" aria-live="polite">
+      <article *ngFor="let skeleton of [1,2,3,4,5,6]" class="skeleton-card" aria-hidden="true">
+        <div class="skeleton-block skeleton-image"></div>
+        <div class="skeleton-content">
+          <div class="skeleton-block"></div>
+          <div class="skeleton-block short"></div>
+        </div>
+      </article>
+    </div>
+
+    <ng-template #menuResults>
+    <div *ngIf="filteredMenu().length; else emptyMenu" class="items-grid">
+      <article *ngFor="let item of filteredMenu()" class="food-card" [class.sold-out]="!item.availability">
+        <div class="food-image">
+          <app-food-image [src]="item.image" [name]="item.name" [category]="item.category"></app-food-image>
+          <span class="food-category">{{ item.category }}</span>
+          <span *ngIf="item.isVeg !== undefined" class="diet-tag" [class.non-veg]="!item.isVeg">
+            {{ item.isVeg ? 'Veg' : 'Non-veg' }}
+          </span>
+          <button type="button" class="heart" [class.active]="isFavourite(item.id)" [attr.aria-label]="isFavourite(item.id) ? 'Remove ' + item.name + ' from favourites' : 'Add ' + item.name + ' to favourites'" (click)="toggleFavourite(item.id)">
+            <svg lucideHeart [size]="20" [strokeWidth]="2" [attr.fill]="isFavourite(item.id) ? 'currentColor' : 'none'" aria-hidden="true"></svg>
+          </button>
+          <span *ngIf="!item.availability" class="sold-label">Sold out</span>
+        </div>
+
+        <div class="food-body">
+          <h3>{{ item.name }}</h3>
+          <p class="description">{{ item.description }}</p>
+          <div class="food-meta">
+            <span><svg lucideStar [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>{{ item.rating }}</span>
+            <span><svg lucideClock [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>12–15 min</span>
+          </div>
+          <div class="food-footer">
+            <strong>{{ item.price | inrCurrency }}</strong>
+            <div class="quantity-stepper" *ngIf="quantity(item.id); else addButton">
+              <button type="button" [disabled]="busyItemId() === item.id" [attr.aria-label]="'Remove one ' + item.name" (click)="decreaseQuantity(item)"><svg lucideMinus [size]="16" [strokeWidth]="2" aria-hidden="true"></svg></button>
+              <span aria-live="polite">{{ quantity(item.id) }}</span>
+              <button type="button" [disabled]="busyItemId() === item.id" [attr.aria-label]="'Add one ' + item.name" (click)="addToCart(item)"><svg lucidePlus [size]="16" [strokeWidth]="2" aria-hidden="true"></svg></button>
+            </div>
+            <ng-template #addButton>
+              <button type="button" class="button primary small" (click)="addToCart(item)" [disabled]="!item.availability || busyItemId() === item.id"><ng-container *ngIf="item.availability; else unavailable">Add <svg lucidePlus [size]="16" [strokeWidth]="2" aria-hidden="true"></svg></ng-container><ng-template #unavailable>Unavailable</ng-template></button>
+            </ng-template>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <ng-template #emptyMenu>
+      <div class="empty-state">
+        <svg lucideUtensilsCrossed [size]="28" [strokeWidth]="2" aria-hidden="true"></svg>
+        <h3>No matches found</h3>
+        <p>Try another dish or choose a different category.</p>
+        <button type="button" class="button secondary" (click)="search.set(''); category.set('All')">Clear filters</button>
+      </div>
+    </ng-template>
+    </ng-template>
+  </section>
+
+  <footer class="menu-footer">
+    <div class="footer-brand">
+      <strong>Food<span>Point</span></strong>
+      <p>Fresh food, right on campus.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer links">
+      <a routerLink="/student/menu">Menu</a>
+      <a routerLink="/student/orders">Orders</a>
+      <a routerLink="/student/profile">Profile</a>
+    </nav>
+    <p class="footer-copy">Campus Central Stall · Open 8 AM–8 PM</p>
+  </footer>
+</main>

@@ -1,0 +1,103 @@
+<main class="home-shell">
+  <header class="home-greeting">
+    <div>
+      <p class="home-kicker">Your campus canteen</p>
+      <h1>Hi {{ firstName() }} <svg lucideHand [size]="22" [strokeWidth]="2" aria-hidden="true"></svg></h1>
+      <p>What are you craving today?</p>
+    </div>
+    <form class="home-search" aria-label="Search menu" (ngSubmit)="goToMenu()">
+      <svg class="search-icon" lucideSearch [size]="20" [strokeWidth]="2" aria-hidden="true"></svg>
+      <input id="home-search-input" type="search" [value]="search()" (input)="onSearch($event)" placeholder="Search dishes…" />
+      <button type="submit" aria-label="Search menu">Search</button>
+    </form>
+  </header>
+
+  <p *ngIf="loadError()" class="home-error" role="alert">
+    {{ loadError() }} <button type="button" (click)="loadData()">Retry</button>
+  </p>
+  <p *ngIf="orderError()" class="home-error" role="status">{{ orderError() }} <button type="button" (click)="loadData()">Retry</button></p>
+  <p *ngIf="cartError()" class="home-error" role="alert">{{ cartError() }}</p>
+  <p *ngIf="notice()" class="home-notice" role="status" aria-live="polite">{{ notice() }}</p>
+
+  <section *ngIf="activeOrder() as order" class="live-order" [class.ready]="order.status === 'Ready'">
+    <div>
+      <p class="home-kicker">Your live order</p>
+      <h2>Order #{{ orderLabel(order) }}</h2>
+    </div>
+    <span class="home-order-status" [ngClass]="order.status.toLowerCase()">{{ order.status }}</span>
+    <a class="btn btn-outline" routerLink="/student/orders"><svg lucideQrCode [size]="20" [strokeWidth]="2" aria-hidden="true"></svg>View QR</a>
+  </section>
+
+  <section class="home-section category-section">
+    <div class="home-section-heading">
+      <div><p class="home-kicker">Find your favorite</p><h2>Categories</h2></div>
+      <a routerLink="/student/menu" class="home-link">Full menu</a>
+    </div>
+    <div class="category-chips" aria-label="Browse menu categories">
+      <button *ngFor="let category of categories()" type="button" (click)="browseCategory(category)">{{ category }}</button>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="home-section-heading">
+      <div><p class="home-kicker">Loved around campus</p><h2>Popular today</h2></div>
+      <a routerLink="/student/menu" class="home-link">See all</a>
+    </div>
+
+    <div *ngIf="loading()" class="food-track" aria-label="Loading popular dishes" aria-busy="true">
+      <article *ngFor="let placeholder of [1, 2, 3]" class="popular-card skeleton-card">
+        <div class="skeleton-image"></div><div class="skeleton-content"><div class="skeleton-block"></div><div class="skeleton-block short"></div></div>
+      </article>
+    </div>
+    <div *ngIf="!loading() && popularItems().length" class="food-track">
+      <article *ngFor="let item of popularItems()" class="popular-card">
+        <a [routerLink]="['/student/menu']" [queryParams]="{ q: item.name }" class="popular-image">
+          <app-food-image [src]="item.image" [name]="item.name" [category]="item.category"></app-food-image>
+          <span class="popular-category">{{ item.category }}</span>
+        </a>
+        <div class="popular-copy">
+          <div class="diet-label">
+            <span class="diet-dot" [class.non-veg]="item.isVeg === false" aria-hidden="true"></span>
+            {{ item.isVeg === false ? 'Non-veg' : 'Veg' }}
+          </div>
+          <h3>{{ item.name }}</h3>
+          <div class="popular-bottom">
+            <strong>{{ item.price | inrCurrency }}</strong>
+            <div *ngIf="quantity(item.id) > 0; else addButton" class="quantity-stepper">
+              <button type="button" (click)="decreaseQuantity(item)" [disabled]="busyItemId() === item.id" [attr.aria-label]="'Remove one ' + item.name"><svg lucideMinus [size]="16" [strokeWidth]="2" aria-hidden="true"></svg></button>
+              <span>{{ quantity(item.id) }}</span>
+              <button type="button" (click)="addToCart(item)" [disabled]="busyItemId() === item.id" [attr.aria-label]="'Add one ' + item.name"><svg lucidePlus [size]="16" [strokeWidth]="2" aria-hidden="true"></svg></button>
+            </div>
+            <ng-template #addButton><button type="button" class="home-add" (click)="addToCart(item)" [disabled]="busyItemId() === item.id" [attr.aria-label]="'Add ' + item.name + ' to cart'"><svg lucidePlus [size]="20" [strokeWidth]="2" aria-hidden="true"></svg></button></ng-template>
+          </div>
+        </div>
+      </article>
+    </div>
+    <div *ngIf="!loading() && !loadError() && !popularItems().length" class="home-empty">
+      <svg lucideUtensilsCrossed [size]="28" [strokeWidth]="2" aria-hidden="true"></svg><h3>No dishes just yet</h3><p>Check back soon for something delicious.</p>
+    </div>
+  </section>
+
+  <section class="home-section order-again-section">
+    <div class="home-section-heading">
+      <div><p class="home-kicker">Your favorites</p><h2>Order again</h2></div>
+      <a routerLink="/student/orders" class="home-link">Order history</a>
+    </div>
+    <div *ngIf="orderAgain().length; else noPreviousOrders" class="again-list">
+      <article *ngFor="let item of orderAgain()" class="again-item">
+        <div class="again-image"><app-food-image [src]="item.image" [name]="item.name" [category]="item.category"></app-food-image></div>
+        <div><h3>{{ item.name }}</h3><strong>{{ item.price | inrCurrency }}</strong></div>
+        <button type="button" class="home-add" (click)="addOrderedItem(item)" [disabled]="busyItemId() === (item.itemId || item.id)" [attr.aria-label]="'Add ' + item.name + ' again'"><svg lucidePlus [size]="20" [strokeWidth]="2" aria-hidden="true"></svg></button>
+      </article>
+    </div>
+    <ng-template #noPreviousOrders>
+      <div class="home-empty compact"><p>Your recent orders will show up here.</p><a routerLink="/student/menu">Explore the menu</a></div>
+    </ng-template>
+  </section>
+
+  <aside class="canteen-strip" [class.closed]="!isCanteenOpen()">
+    <span class="canteen-indicator" aria-hidden="true"></span>
+    <div><strong>{{ isCanteenOpen() ? 'Canteen is open' : 'Canteen is closed' }}</strong><span>Daily · {{ canteenHours }}</span></div>
+    <a routerLink="/student/menu">Browse menu</a>
+  </aside>
+</main>

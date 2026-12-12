@@ -1,0 +1,96 @@
+<main class="auth-page register-page">
+  <div class="auth-layout">
+    <aside class="auth-aside">
+      <a routerLink="/" class="auth-logo" aria-label="FoodPoint home"><span class="auth-logo-mark">FP</span>FoodPoint</a>
+      <div class="auth-aside-copy">
+        <p class="auth-kicker">Good food, more time</p>
+        <h1>Your next<br><span>favorite meal</span><br>is waiting.</h1>
+        <ul class="benefit-list">
+          <li><svg lucideCircleCheck [size]="20" [strokeWidth]="2" aria-hidden="true"></svg> Made for your campus</li>
+          <li><svg lucideCircleCheck [size]="20" [strokeWidth]="2" aria-hidden="true"></svg> Quick, easy pickup</li>
+          <li><svg lucideCircleCheck [size]="20" [strokeWidth]="2" aria-hidden="true"></svg> Simple order tracking</li>
+        </ul>
+      </div>
+    </aside>
+    <section class="auth-content">
+      <a routerLink="/" class="auth-mobile-logo"><span class="auth-logo-mark">FP</span>FoodPoint</a>
+      <article class="auth-card">
+        <div class="auth-card-heading">
+          <div>
+            <h2>Create your account</h2>
+            <p>Join your campus food circle and order ahead.</p>
+          </div>
+        </div>
+
+        <button type="button" class="auth-method auth-google" (click)="signInWithGoogle()" [disabled]="loading">
+          <span *ngIf="busyMethod === 'google'; else registerGoogle" class="spinner" aria-hidden="true"></span>
+          <ng-template #registerGoogle>
+            <svg class="google-logo" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="var(--color-brand-google-blue)" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z"/>
+              <path fill="var(--color-brand-google-green)" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.5H5.8v5.2A20 20 0 0 0 24 44Z"/>
+              <path fill="var(--color-brand-google-yellow)" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.2H5.8a20 20 0 0 0 0 17.6l6.8-5.2Z"/>
+              <path fill="var(--color-brand-google-red)" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8A19.5 19.5 0 0 0 24 4 20 20 0 0 0 5.8 15.2l6.8 5.2C14.2 15.5 18.7 11.9 24 11.9Z"/>
+            </svg>
+          </ng-template>
+          {{ busyMethod === 'google' ? 'Connecting…' : 'Continue with Google' }}
+        </button>
+        <button type="button" class="auth-method auth-phone" (click)="continueWithPhone()" [disabled]="loading">
+          <svg lucideSmartphone [size]="20" [strokeWidth]="2" aria-hidden="true"></svg> Continue with phone
+        </button>
+        <div class="auth-divider"><span>or create an account with email</span></div>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+          <label for="register-name">Full name</label>
+          <input id="register-name" type="text" autocomplete="name" formControlName="name" placeholder="Your name" />
+          <span class="auth-field-error" *ngIf="form.controls['name'].touched && form.controls['name'].invalid">Enter your name.</span>
+
+          <label for="register-email">Email</label>
+          <input id="register-email" type="email" autocomplete="email" formControlName="email" placeholder="you@campus.edu" />
+          <span class="auth-field-error" *ngIf="form.controls['email'].touched && form.controls['email'].invalid">Enter a valid email address.</span>
+
+          <label for="register-password">Password</label>
+          <div class="auth-password">
+            <svg lucideLock [size]="18" [strokeWidth]="2" aria-hidden="true"></svg>
+            <input id="register-password" [type]="showPassword ? 'text' : 'password'" autocomplete="new-password" formControlName="password" placeholder="At least 6 characters" />
+            <button type="button" class="auth-show-password" (click)="togglePassword()" [disabled]="loading" [attr.aria-pressed]="showPassword" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+              <svg *ngIf="showPassword; else showEye" lucideEyeOff [size]="20" [strokeWidth]="2" aria-hidden="true"></svg>
+              <ng-template #showEye><svg lucideEye [size]="20" [strokeWidth]="2" aria-hidden="true"></svg></ng-template>
+            </button>
+          </div>
+          <span class="auth-field-error" *ngIf="form.controls['password'].touched && form.controls['password'].invalid">Use at least 6 characters.</span>
+          <div class="strength-row" [class]="passwordStrengthClass" aria-live="polite">{{ passwordStrengthLabel }}</div>
+
+          <label for="register-confirm">Confirm password</label>
+          <input id="register-confirm" type="password" autocomplete="new-password" formControlName="confirmPassword" placeholder="Enter your password again" />
+          <span class="auth-field-error" *ngIf="form.controls['confirmPassword'].touched && form.controls['confirmPassword'].invalid">Passwords must match.</span>
+
+          <label class="auth-agreement"><input type="checkbox" formControlName="agreed" /> I agree to the Terms &amp; Privacy Policy</label>
+          <span class="auth-field-error" *ngIf="form.controls['agreed'].touched && form.controls['agreed'].invalid">Please accept the terms to continue.</span>
+          <button type="submit" class="auth-submit" [disabled]="loading">
+            <span *ngIf="busyMethod === 'email'" class="spinner" aria-hidden="true"></span>
+            {{ loading ? 'Creating account…' : 'Create account' }}
+          </button>
+        </form>
+
+        <section *ngIf="verificationPending" class="verification-banner" role="status" aria-live="polite">
+          <svg lucideMail [size]="22" [strokeWidth]="2" aria-hidden="true"></svg>
+          <div>
+            <h3>Verify your email</h3>
+            <p>We sent a verification link to <strong>{{ verificationEmail }}</strong>.</p>
+            <p *ngIf="verificationCheckError" class="auth-field-error" role="alert">{{ verificationCheckError }}</p>
+            <div class="verification-actions">
+              <button type="button" class="auth-method" (click)="resendVerificationEmail()" [disabled]="resendingVerification">
+                <span *ngIf="resendingVerification" class="spinner" aria-hidden="true"></span>Resend verification email
+              </button>
+              <button type="button" class="auth-submit" (click)="checkEmailVerification()" [disabled]="resendingVerification">I’ve verified my email</button>
+            </div>
+          </div>
+        </section>
+
+        <p *ngIf="success" class="auth-success" role="status" aria-live="polite">{{ success }}</p>
+        <p *ngIf="error" class="auth-error" role="alert" aria-live="assertive">{{ error }}</p>
+        <p class="auth-footer">Already registered? <a routerLink="/login">Sign in</a></p>
+      </article>
+    </section>
+  </div>
+</main>

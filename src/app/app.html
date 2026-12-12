@@ -1,0 +1,92 @@
+<div class="app-shell" [class.has-mobile-nav]="!!auth.currentUser() && !isAuthRoute()">
+  @if (!isAuthRoute()) {
+  <header class="topbar">
+    <div class="container">
+      <a routerLink="/student" class="brand" aria-label="FoodPoint home">Food<span>Point</span></a>
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        @if (auth.currentUser()?.role === 'owner') {
+          <a routerLink="/owner/dashboard" routerLinkActive="active">Dashboard</a>
+          <a routerLink="/owner/menu" routerLinkActive="active">Menu</a>
+          <a routerLink="/owner/orders" routerLinkActive="active">Orders</a>
+        } @else if (auth.currentUser()) {
+          <a routerLink="/student/menu" routerLinkActive="active">Menu</a>
+          <a routerLink="/student/orders" routerLinkActive="active">Orders</a>
+        } @else {
+          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+          <a routerLink="/login">Sign in</a>
+        }
+      </nav>
+      <div class="header-actions">
+        @if (auth.currentUser()?.role !== 'owner') {
+          <a routerLink="/student/cart" class="cart-link" [attr.aria-label]="'Open cart, ' + cartCount() + ' items'">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 14H5L6 7Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg><span class="cart-count">{{ cartCount() }}</span>
+          </a>
+        }
+        <button type="button" class="theme-toggle" (click)="theme.toggle()" [attr.aria-pressed]="theme.isDark()" [attr.aria-label]="theme.isDark() ? 'Switch to light theme' : 'Switch to dark theme'" [attr.title]="theme.isDark() ? 'Light theme' : 'Dark theme'">
+          <svg *ngIf="theme.isDark(); else lightTheme" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+          <ng-template #lightTheme><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13Z"></path></svg></ng-template>
+        </button>
+        @if (auth.currentUser()) {
+          <div class="account-menu-wrap">
+            <button type="button" class="avatar" (click)="toggleAccountMenu()" [attr.aria-expanded]="accountMenuOpen()" aria-controls="account-menu" aria-label="Open account menu">
+              <span>{{ initials() }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+            </button>
+            @if (accountMenuOpen()) {
+              <div id="account-menu" class="account-menu">
+                <a [routerLink]="auth.currentUser()?.role === 'owner' ? '/owner/dashboard' : '/student/profile'">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="8" r="3"></circle><path d="M6.5 20a6 6 0 0 1 11 0"></path></svg>
+                  {{ auth.currentUser()?.role === 'owner' ? 'Dashboard' : 'Profile' }}
+                </a>
+                <button type="button" (click)="auth.requestLogout()">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3"></path><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"></path></svg> Log out
+                </button>
+              </div>
+            }
+          </div>
+        } @else {
+          <a routerLink="/register" class="register-link">Create account</a>
+        }
+      </div>
+    </div>
+  </header>
+  }
+  <router-outlet></router-outlet>
+  @if (auth.currentUser() && !isAuthRoute()) {
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      @if (auth.currentUser()?.role === 'owner') {
+        <a routerLink="/owner/dashboard" routerLinkActive="active"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="5" rx="1"></rect><rect x="13" y="10" width="8" height="11" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect></svg>Dashboard</a>
+        <a routerLink="/owner/menu" routerLinkActive="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 2 2 2-2 2"></path><path d="M13 2v2l-2 2"></path><path d="M3 9h18M4 13h16M6 17h12"></path><path d="M8 21h8"></path></svg>Menu</a>
+        <a routerLink="/owner/orders" routerLinkActive="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4z"></path><path d="M8 7h8M8 11h8M8 15h5"></path></svg>Orders</a>
+      } @else {
+        <a routerLink="/student" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"></path></svg>Home</a>
+        <a routerLink="/student/menu" routerLinkActive="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2v7a4 4 0 0 0 4 4v9M7 2v5M11 2v5a4 4 0 0 1-4 4"></path><path d="M17 2v20M17 2c4 3 4 8 0 11"></path></svg>Menu</a>
+        <a routerLink="/student/cart" routerLinkActive="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 14H5L6 7Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>Cart <b>{{ cartCount() }}</b></a>
+        <a routerLink="/student/orders" routerLinkActive="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4z"></path><path d="M8 7h8M8 11h8M8 15h5"></path></svg>Orders</a>
+        <a routerLink="/student/profile" routerLinkActive="active"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="8" r="3"></circle><path d="M6.5 20a6 6 0 0 1 11 0"></path></svg>Profile</a>
+      }
+    </nav>
+  }
+  @if (auth.logoutConfirmOpen()) {
+    <div class="logout-backdrop">
+      <section class="logout-dialog" role="alertdialog" aria-modal="true" aria-labelledby="logout-title" aria-describedby="logout-description">
+        <h2 id="logout-title">Log out of FoodPoint?</h2>
+        <p id="logout-description">You can sign in again any time.</p>
+        <div class="logout-actions">
+          <button type="button" class="btn btn-outline" (click)="auth.cancelLogout()">Cancel</button>
+          <button type="button" class="btn btn-cta" (click)="auth.confirmSignOut()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3"></path><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"></path></svg> Log out
+          </button>
+        </div>
+      </section>
+    </div>
+  }
+  @if (auth.toastMessage()) {
+    <div class="app-toast" role="status" aria-live="polite">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.2"></path><path d="m9 11 3 3L22 4"></path></svg>
+      {{ auth.toastMessage() }}
+      <button type="button" (click)="auth.clearToast()" aria-label="Dismiss notification">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"></path></svg>
+      </button>
+    </div>
+  }
+</div>

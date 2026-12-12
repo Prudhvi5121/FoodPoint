@@ -1,0 +1,25 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isOwner() {
+      return request.auth != null
+        && (
+          request.auth.token.role in ['owner', 'admin']
+          || firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role
+            in ['owner', 'admin']
+        );
+    }
+
+    match /menu/{itemId}/{fileName} {
+      allow read: if request.auth != null;
+      allow create, update: if isOwner()
+        && request.resource.size <= 300 * 1024
+        && request.resource.contentType == 'image/webp';
+      allow delete: if isOwner();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

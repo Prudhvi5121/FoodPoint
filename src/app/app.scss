@@ -1,0 +1,224 @@
+:host {
+  display: block;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  width: 100%;
+  padding: 0.65rem 0;
+  background: var(--color-primary);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text-on-dark) 18%, transparent);
+}
+
+.topbar .container {
+  width: min(1200px, calc(100% - 2rem));
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text-on-dark);
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  text-decoration: none;
+}
+
+.brand span {
+  color: var(--color-cta);
+}
+
+.desktop-nav {
+  display: flex;
+  gap: 1.4rem;
+  margin-right: auto;
+}
+
+.desktop-nav a,
+.register-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text-on-dark);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.desktop-nav a:hover,
+.desktop-nav a.active,
+.register-link:hover {
+  color: var(--color-cta);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.cart-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--color-text-on-dark) 55%, transparent);
+  border-radius: 10px;
+  color: var(--color-text-on-dark);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cart-link .cart-count,
+.mobile-nav b {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--color-cta);
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--color-text-on-dark) 55%, transparent);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text-on-dark);
+}
+
+.theme-toggle:hover {
+  background: var(--color-primary-hover);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 .45rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-cta);
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.account-menu-wrap { position: relative; }
+.account-menu {
+  position: absolute;
+  top: calc(100% + .55rem);
+  right: 0;
+  z-index: 30;
+  width: 190px;
+  padding: .35rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.account-menu :is(a, button) {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .55rem .65rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  text-decoration: none;
+}
+.account-menu :is(a, button):hover { background: var(--color-surface-alt); }
+.account-menu button { cursor: pointer; }
+
+.mobile-nav {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .topbar .container {
+    padding-inline: 0.25rem;
+  }
+
+  .desktop-nav {
+    display: none;
+  }
+
+  .cart-link {
+    width: 44px;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .app-shell.has-mobile-nav {
+    padding-bottom: 4.7rem;
+  }
+
+  .mobile-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    display: flex;
+    justify-content: space-around;
+    gap: 0.25rem;
+    padding: 0.55rem 0.5rem calc(0.55rem + env(safe-area-inset-bottom));
+    border-top: 1px solid color-mix(in srgb, var(--color-text-on-dark) 22%, transparent);
+    background: var(--color-primary);
+  }
+
+  .mobile-nav a {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+    min-width: 3.5rem;
+    min-height: 44px;
+    color: var(--color-text-on-dark);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .mobile-nav a.active {
+    color: var(--color-cta);
+  }
+
+  .mobile-nav b {
+    position: absolute;
+    top: -0.2rem;
+    margin-left: 1.5rem;
+    min-width: 18px;
+    min-height: 18px;
+    font-size: 0.65rem;
+  }
+  .app-toast { top: auto; right: 1rem; bottom: calc(5.25rem + env(safe-area-inset-bottom)); left: 1rem; max-width: none; }
+}
